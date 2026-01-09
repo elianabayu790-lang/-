@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የክልል ምዝገባ</title>
+  <style>
+    :root {
+      --mint:      #72C2C1;
+      --sky:       #69A8EC;
+      --blue:      #6081FA;
+      --deep:      #4A6899;
+      --light:     #f8fcff;
+      --gray:      #e9eef5;
+      --text:      #2d3f5e;
+      --text-light:#5f7a9e;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--light);
+      color: var(--text);
+    }
+
+    header {
+      padding: 20px;
+      background: var(--deep);
+      color: white;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(74,104,153,0.2);
+    }
+
+    .page { display: none; min-height: calc(100vh - 80px); padding: 24px 16px; }
+    .page.active { display: block; }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(74,104,153,0.12);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h2 { margin-top: 0; color: var(--deep); font-size: 1.6rem; }
+
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .group {
+      padding: 24px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      text-align: center;
+      background: var(--gray);
+      color: var(--deep);
+      font-weight: 700;
+      border: 2px solid #d8e2f0;
+      transition: all 0.25s ease;
+    }
+
+    .group:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(105,168,236,0.22);
+      border-color: var(--sky);
+    }
+
+    .group.active {
+      background: var(--sky);
+      color: white;
+      border-color: var(--blue);
+      box-shadow: 0 8px 24px rgba(96,129,250,0.35);
+    }
+
+    .numbers {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .num {
+      padding: 20px 12px;
+      border-radius: 14px;
+      background: var(--gray);
+      text-align: center;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid #d0e0f5;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .num:hover:not(.used) {
+      background: #e3f0ff;
+      border-color: var(--sky);
+    }
+
+    .num.used {
+      background: #e5e9f2;
+      color: #8a9bb8;
+      border-color: #c8d4e8;
+      cursor: not-allowed;
+    }
+
+    .num.selected {
+      background: var(--blue);
+      color: white;
+      border-color: var(--deep);
+      box-shadow: 0 6px 20px rgba(96,129,250,0.4);
+    }
+
+    form {
+      max-width: 460px;
+      margin: 32px auto 0;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: 600;
+      color: var(--deep);
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 2px solid #c8d4e8;
+      background: #fdfdff;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(105,168,236,0.15);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 28px;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:not(.back) {
+      background: var(--blue);
+      color: white;
+    }
+
+    button:not(.back):hover {
+      background: #4f6ce6;
+      transform: translateY(-1px);
+    }
+
+    .back {
+      background: var(--deep);
+      color: white;
+    }
+
+    .back:hover {
+      background: #3a527a;
+    }
+  </style>
+</head>
+<body>
+
+<header>የአገልግሎት ክልል ምዝገባ</header>
+
+<section class="page active" id="page-groups">
+  <div class="card">
+    <h2>ብድን ይምረጡ</h2>
+    <div class="groups" id="groups"></div>
+  </div>
+</section>
+
+<section class="page" id="page-numbers">
+  <div class="card">
+    <h2 id="groupTitle"></h2>
+    <p>ክልል ቁጥሮችን ይምረጡ</p>
+    <div class="numbers" id="numbers"></div>
+    <button class="back" onclick="goGroups()">⬅ ወደ ብድኖች</button>
+  </div>
+</section>
+
+<section class="page" id="page-form">
+  <div class="card">
+    <h2>መረጃ ያስገቡ</h2>
+
+    <form action="https://formsubmit.co/elianabayu790@gmail.com" method="POST">
+      <label>ስም</label>
+      <input type="text" name="ስም" id="name" required autocomplete="off" />
+
+      <label>ቀን</label>
+      <input type="date" name="ቀን" id="date" required />
+
+      <label>ቡድን</label>
+      <input type="text" name="ቡድን" id="groupName" readonly />
+
+      <label>የክልል ቁጥር</label>
+      <input type="text" name="የክልል_ቁጥር" id="mapNo" readonly required />
+
+      <input type="hidden" name="_subject" value="አዲስ ክልል ምዝገባ">
+      <input type="hidden" name="_next" value="#page-groups">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
+
+      <button type="submit">ላክ</button>
+    </form>
+
+    <button class="back" onclick="goGroups()">✔ ጨርስ / ወደ መጀመሪያ</button>
+  </div>
+</section>
+
+<script>
+  const GROUPS = [
+    {id:1, name:'ብድን 1', range:[1,25]},
+    {id:2, name:'ብድን 2', range:[26,50]},
+    {id:3, name:'ብድን 3', range:[51,75]},
+    {id:4, name:'ብድን 4', range:[76,100]},
+    {id:5, name:'ብድን 5', range:[101,126]},
+  ];
+
+  let activeGroup = null;
+  let selectedNo = null;
+  let usedNumbers = []; // Track numbers already used
+
+  const groupsDiv = document.getElementById('groups');
+
+  GROUPS.forEach(g => {
+    const d = document.createElement('div');
+    d.className = 'group';
+    d.textContent = g.name;
+    d.onclick = () => selectGroup(g, d);
+    groupsDiv.appendChild(d);
+  });
+
+  function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function selectGroup(g, el) {
+    document.querySelectorAll('.group').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    activeGroup = g;
+    document.getElementById('groupTitle').textContent = g.name;
+    document.getElementById('groupName').value = g.name;
+    buildNumbers();
+    show('page-numbers');
+  }
+
+  function buildNumbers() {
+    const nDiv = document.getElementById('numbers');
+    nDiv.innerHTML = '';
+    for(let i = activeGroup.range[0]; i <= activeGroup.range[1]; i++){
+      const d = document.createElement('div');
+      d.className = 'num';
+      d.textContent = i;
+      if(usedNumbers.includes(i)) d.classList.add('used');
+      d.onclick = () => selectNo(i, d);
+      nDiv.appendChild(d);
+    }
+  }
+
+  function selectNo(no, el) {
+    if(usedNumbers.includes(no)) return; // prevent selecting used numbers
+    document.querySelectorAll('.num').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedNo = no;
+    document.getElementById('mapNo').value = no;
+    show('page-form');
+    usedNumbers.push(no);
+    el.classList.add('used');
+  }
+
+  function goGroups() {
+    document.getElementById('name').value = '';
+    document.getElementById('date').value = '';
+    document.getElementById('groupName').value = '';
+    document.getElementById('mapNo').value = '';
+    selectedNo = null;
+    activeGroup = null;
+    document.querySelectorAll('.group').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.num').forEach(x => x.classList.remove('selected'));
+    show('page-groups');
+  }
+</script>
+</body>
+</html>
